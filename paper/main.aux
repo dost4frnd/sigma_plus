@@ -1,0 +1,66 @@
+\relax 
+\citation{srnet,srm}
+\citation{mamba,vmamba}
+\citation{forma}
+\citation{forma}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\citation{srnet}
+\citation{srm}
+\citation{bayar}
+\citation{mamba}
+\citation{vmamba}
+\citation{forma}
+\citation{stegmamba}
+\citation{bilinear}
+\citation{gsop}
+\citation{xvector}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Why Higher-Order Pooling}{2}{}\protected@file@percent }
+\newlabel{sec:why}{{III}{2}{}{section.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces SIGMA+ end-to-end pipeline. A fixed SRM + constrained-Bayar suppressor produces a noise residual; a BatchNorm-whitened residual amplifier (Phase~1.5) conditions it so the subtle stego signal survives; a four-direction Vision Mamba backbone yields multi-scale features; the Global Statistical Pooling head reads the per-channel mean and higher-order moments; and an MLP emits the cover/stego logit. Green = the signal-conditioning component; orange = the statistical-pooling contribution.}}{2}{}\protected@file@percent }
+\newlabel{fig:arch}{{1}{2}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Method}{2}{}\protected@file@percent }
+\newlabel{sec:method}{{IV}{2}{}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Phase 1: Semantic Suppressor}{2}{}\protected@file@percent }
+\citation{srnet}
+\citation{srnet}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Phase 1.5: Residual Amplifier}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Phase 2: Vision Mamba Backbone}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Phase 3: Global Statistical Pooling}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces SIGMA+ forward pass}}{3}{}\protected@file@percent }
+\newlabel{alg:sigma}{{1}{3}{}{algorithm.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Phase 4: Classifier and Training Objective}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Complexity Analysis}{3}{}\protected@file@percent }
+\newlabel{sec:complexity}{{V}{3}{}{section.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Experimental Setup}{3}{}\protected@file@percent }
+\citation{srnet}
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{srnet}{1}
+\bibcite{srm}{2}
+\bibcite{mamba}{3}
+\bibcite{vmamba}{4}
+\bibcite{forma}{5}
+\bibcite{bayar}{6}
+\bibcite{stegmamba}{7}
+\bibcite{bilinear}{8}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Validation ROC-AUC per epoch on BOSSBase S-UNIWARD 0.4\,bpp (\emph  {training in progress}). After the LR warm-up the model sits at chance, then breaks through once the residual amplifier and pair-constraint objective let the subtle payload surface---the signal-conditioning effect of Section~\ref {sec:why}. Without these components the curve does not leave 0.5. Final converged numbers are pending run completion.}}{4}{}\protected@file@percent }
+\newlabel{fig:train}{{2}{4}{}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Detection performance vs.\ baselines (lower $P_E$ is better).}}{4}{}\protected@file@percent }
+\newlabel{tab:main}{{I}{4}{}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Results}{4}{}\protected@file@percent }
+\newlabel{sec:results}{{VII}{4}{}{section.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Discussion and Limitations}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Ablation: pooling head, scan directions, front-end and signal-conditioning components. The last block isolates the components that make low-payload detection trainable (Section~\ref {sec:why}).}}{4}{}\protected@file@percent }
+\newlabel{tab:ablation}{{II}{4}{}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Cross-dataset generalisation (train $\rightarrow $ test).}}{4}{}\protected@file@percent }
+\newlabel{tab:cross}{{III}{4}{}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IX}Conclusion}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{4}{}\protected@file@percent }
+\bibcite{gsop}{9}
+\bibcite{xvector}{10}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Efficiency: parameters, GFLOPs, latency, peak memory.}}{5}{}\protected@file@percent }
+\newlabel{tab:complexity}{{IV}{5}{}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces ROC curve on the held-out test set (generated from \texttt  {predictions\_test.npz}).}}{5}{}\protected@file@percent }
+\newlabel{fig:roc}{{3}{5}{}{figure.3}{}}
+\gdef \@abspage@last{5}

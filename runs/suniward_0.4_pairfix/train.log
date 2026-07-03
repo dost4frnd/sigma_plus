@@ -5,3 +5,7 @@
 [14:53:22] INFO sigma.train: pair-constraint training: 7200 matched pairs, anchor=0.30
 [15:04:06] INFO sigma.train: epoch 1/40  loss=0.9060  val_acc=50.06%  val_P_E=0.4928  val_AUC=0.5038
 [15:14:48] INFO sigma.train: epoch 2/40  loss=0.9099  val_acc=50.00%  val_P_E=0.4944  val_AUC=0.5019
+[15:25:30] INFO sigma.train: epoch 3/40  loss=0.9074  val_acc=50.22%  val_P_E=0.4944  val_AUC=0.5026
+[15:36:12] INFO sigma.train: epoch 4/40  loss=0.9040  val_acc=52.44%  val_P_E=0.4672  val_AUC=0.5448
+[15:46:54] INFO sigma.train: epoch 5/40  loss=0.7835  val_acc=59.33%  val_P_E=0.4006  val_AUC=0.6330
+[15:57:36] INFO sigma.train: epoch 6/40  loss=0.6611  val_acc=54.50%  val_P_E=0.3933  val_AUC=0.6410

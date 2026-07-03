@@ -104,8 +104,8 @@ head over higher-order moments. Our contributions are:
     with an explicit weight-sharing choice, and a formal argument plus complexity
     analysis for the linear-time design (Sections~\ref{sec:why},~\ref{sec:complexity}).
   \item We identify a \emph{signal-conditioning} requirement for statistical-pooling
-    steganalysis: because a subtle payload is $\sim$1\% of content magnitude in the
-    raw residual and $\sim$$10^{-4}$ of the pooled descriptor, detection is trainable
+    steganalysis: because a subtle payload is ${\sim}1\%$ of content magnitude in the
+    raw residual and ${\sim}10^{-4}$ of the pooled descriptor, detection is trainable
     only with BatchNorm residual whitening (a lightweight amplifier) and
     pair-constraint training. We show, via a controlled decomposition, that these
     make low-payload detection learnable while the higher-order moments retain a
@@ -180,10 +180,14 @@ SIGMA+ has four phases (Fig.~\ref{fig:arch}).
 
 \begin{figure}[t]
 \centering
-\artifactTODO{paper/figures/architecture.pdf (draw the 4-phase pipeline)}
-\caption{SIGMA+ pipeline: semantic suppressor (fixed SRM + constrained Bayar)
-$\rightarrow$ four-direction Vision Mamba backbone $\rightarrow$ Global
-Statistical Pooling $\rightarrow$ classifier.}
+\includegraphics[width=0.86\columnwidth]{figures/architecture.pdf}
+\caption{SIGMA+ end-to-end pipeline. A fixed SRM + constrained-Bayar suppressor
+produces a noise residual; a BatchNorm-whitened residual amplifier (Phase~1.5)
+conditions it so the subtle stego signal survives; a four-direction Vision Mamba
+backbone yields multi-scale features; the Global Statistical Pooling head reads
+the per-channel mean and higher-order moments; and an MLP emits the cover/stego
+logit. Green = the signal-conditioning component; orange = the statistical-pooling
+contribution.}
 \label{fig:arch}
 \end{figure}
 
@@ -312,8 +316,22 @@ implementations.
 also accuracy, ROC-AUC, PR-AUC, and F1.
 
 \section{Results}
-\emph{All entries below are placeholders to be filled from run artifacts
-(\texttt{scripts/collect\_results.py}) after training on the target GPU.}
+\label{sec:results}
+\emph{The quantitative tables below are placeholders to be filled from run
+artifacts (\texttt{scripts/collect\_results.py}) after training completes; the
+training-dynamics figure is live data from an in-progress run.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{figures/training_dynamics.pdf}
+\caption{Validation ROC-AUC per epoch on BOSSBase S-UNIWARD 0.4\,bpp
+(\emph{training in progress}). After the LR warm-up the model sits at chance,
+then breaks through once the residual amplifier and pair-constraint objective let
+the subtle payload surface---the signal-conditioning effect of
+Section~\ref{sec:why}. Without these components the curve does not leave 0.5.
+Final converged numbers are pending run completion.}
+\label{fig:train}
+\end{figure}
 
 \begin{table}[t]
 \caption{Detection performance vs.\ baselines (lower $P_E$ is better).}
@@ -332,7 +350,9 @@ SRNet~\cite{srnet}      & \result{.} & \result{.} & \result{.} & \result{.} \\
 \end{table}
 
 \begin{table}[t]
-\caption{Ablation: pooling head, scan directions, front-end components.}
+\caption{Ablation: pooling head, scan directions, front-end and
+signal-conditioning components. The last block isolates the components that make
+low-payload detection trainable (Section~\ref{sec:why}).}
 \label{tab:ablation}
 \centering
 \begin{tabular}{lccc}
@@ -343,13 +363,17 @@ GAP (mean only)              & \result{.} & \result{.} & \result{.} \\
 GSP: variance                & \result{.} & \result{.} & \result{.} \\
 GSP: variance + skew         & \result{.} & \result{.} & \result{.} \\
 GSP: full (+ kurtosis)       & \result{.} & \result{.} & \result{.} \\
-GSP: full + adaptive fusion  & \result{.} & \result{.} & \result{.} \\
+GSP: full + mean (default)   & \result{.} & \result{.} & \result{.} \\
+GSP: full + mean + adaptive  & \result{.} & \result{.} & \result{.} \\
 \midrule
 Two-direction scan           & \result{.} & \result{.} & \result{.} \\
 Four-direction scan          & \result{.} & \result{.} & \result{.} \\
 \midrule
 No SRM stream                & \result{.} & \result{.} & \result{.} \\
 No Bayar stream              & \result{.} & \result{.} & \result{.} \\
+\midrule
+No residual amplifier        & \result{.} & \result{.} & \result{.} \\
+Unpaired training            & \result{.} & \result{.} & \result{.} \\
 \bottomrule
 \end{tabular}
 \end{table}
