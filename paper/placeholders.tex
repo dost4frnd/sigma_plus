@@ -1,0 +1,17 @@
+% ---------------------------------------------------------------------------
+% Placeholder macros. Every experimental number, figure, and table in this
+% paper is UNFILLED until the pipeline is run on real data on a GPU. These
+% macros make placeholders render consistently and greppable. Replace the
+% definition of \result with a no-op (\newcommand{\result}[1]{#1}) and fill in
+% the values once you have them, or leave as-is to show a visible TODO box.
+% ---------------------------------------------------------------------------
+
+% A pending numeric result. Usage: \result{XX.X}
+\newcommand{\result}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% A pending qualitative claim that depends on results not yet obtained.
+\newcommand{\pending}[1]{\textcolor{red}{#1}}
+
+% Marker for a figure/table that must be regenerated from run artifacts.
+\newcommand{\artifactTODO}[1]{\fbox{\parbox{0.9\linewidth}{\centering
+  \textcolor{red}{\textbf{PLACEHOLDER} — generate from run artifacts:}\\ \texttt{#1}}}}

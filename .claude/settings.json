@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ssh srf2@10.34.0.116 'python3 -c \"import torch; print\\(torch.__version__, torch.cuda.is_available\\(\\)\\)\" 2>&1 | tail -1; ls /opt/miniconda3/bin/python 2>/dev/null && /opt/miniconda3/bin/python -c \"import torch; print\\(\\\\\"base:\\\\\", torch.__version__\\)\" 2>&1 | tail -1; find / -maxdepth 4 -name \"site-packages\" -path \"*python*\" 2>/dev/null | head')",
+      "Bash(ssh srf2@10.34.0.116 '/opt/miniconda3/envs/quantum_ai/bin/python -c \"import torch, numpy, sklearn, yaml, matplotlib, PIL, tqdm; print\\(\\\\\"torch\\\\\", torch.__version__, \\\\\"cuda\\\\\", torch.cuda.is_available\\(\\), torch.cuda.get_device_name\\(0\\) if torch.cuda.is_available\\(\\) else \\\\\"none\\\\\"\\)\"; /opt/miniconda3/envs/quantum_ai/bin/python -c \"import pytest, thop; print\\(\\\\\"pytest+thop ok\\\\\"\\)\" 2>&1 | tail -1; /opt/miniconda3/envs/quantum_ai/bin/python -c \"import mamba_ssm\" 2>&1 | tail -1')",
+      "Read(//opt/miniconda3/**)",
+      "Bash(ssh srf2@10.34.0.116 'ls -d ~/miniconda3/envs/* ~/.conda/envs/* /opt/*conda*/envs/* 2>/dev/null; readlink -f /opt/miniconda3/envs/quantum_ai/bin/python; /opt/miniconda3/envs/quantum_ai/bin/pip list 2>/dev/null | wc -l; hostname')",
+      "Bash(ssh srf2@10.34.0.116 'ls /home/masha/.local/lib/python3.12/site-packages 2>&1 | head -20; ls -d /home/*/ 2>/dev/null')",
+      "Bash(ssh srf2@10.34.0.116 'touch /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages/.writetest && rm /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages/.writetest && echo env-writable; nvidia-smi | grep -o \"CUDA Version: [0-9.]*\"; df -h /opt/miniconda3 | tail -1')",
+      "Bash(mkdir -p \"/run/user/1000/gvfs/sftp:host=10.34.0.116,user=masha/mnt/sdaData/srf2/wheels_cp312\")",
+      "Bash(/tmp/claude-1000/-run-user-1000-gvfs-sftp-host-10-34-0-116-user-masha-mnt-sdaData-srf2-SIGMA-Plus-IEEE/555b57ba-e9d5-46bb-8773-a617e8f7c988/scratchpad/venv/bin/pip download *)",
+      "Bash(ssh srf2@10.34.0.116 'which nvcc && nvcc --version 2>&1 | tail -4; echo \"=== python env ===\"; /opt/miniconda3/envs/quantum_ai/bin/python -c \" *)",
+      "Bash(ssh srf2@10.34.0.116 'echo \"=== user-site torch ===\"; ls -la /srv/home/srf2/.local/lib/python3.12/site-packages/ 2>/dev/null | grep -iE \"torch|nvidia|triton\" | head; echo \"=== env-site torch ===\"; ls -d /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages/torch* 2>/dev/null; cat /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages/torch/version.py 2>/dev/null | head -5; echo \"=== which torch is imported & from where ===\"; /opt/miniconda3/envs/quantum_ai/bin/python -c \"import torch; print\\(torch.__version__\\); print\\(torch.__file__\\)\"; echo \"=== env-site mamba/causal ===\"; ls /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages/ | grep -iE \"mamba|causal|selective_scan\"')",
+      "Bash(ssh srf2@10.34.0.116 'echo \"=== env-site project deps ===\"; for p in numpy sklearn scipy matplotlib PIL yaml tqdm pytest thop joblib; do ls -d /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages/${p}* 2>/dev/null | head -1; done; echo \"=== user-site \\(mine, Jul 2\\) full list ===\"; ls /srv/home/srf2/.local/lib/python3.12/site-packages/ | grep -iE \"dist-info\" | sort')"
+    ]
+  }
+}

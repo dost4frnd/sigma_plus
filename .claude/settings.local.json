@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"import torch, numpy, sklearn, yaml, matplotlib, PIL; print\\('torch', torch.__version__, 'cuda', torch.cuda.is_available\\(\\)\\)\")",
+      "Bash(python3 -c \"import torch; print\\('torch', torch.__version__, 'cuda', torch.cuda.is_available\\(\\)\\)\")",
+      "Bash(python3 -c \"import yaml\")",
+      "Bash(python3 -c \"import matplotlib\")",
+      "Bash(python3 -c \"import PIL\")",
+      "Bash(python3 -c \"import pytest\")",
+      "Bash(python3 -m venv --system-site-packages /tmp/claude-1000/-run-user-1000-gvfs-sftp-host-10-34-0-116-user-masha-mnt-sdaData-srf2-SIGMA-Plus-IEEE/555b57ba-e9d5-46bb-8773-a617e8f7c988/scratchpad/venv)",
+      "Bash(/tmp/claude-1000/-run-user-1000-gvfs-sftp-host-10-34-0-116-user-masha-mnt-sdaData-srf2-SIGMA-Plus-IEEE/555b57ba-e9d5-46bb-8773-a617e8f7c988/scratchpad/venv/bin/pip install *)",
+      "Bash(/opt/miniconda3/envs/quantum_ai/bin/python -c \"import torch, numpy, sklearn, yaml, matplotlib, PIL, pytest; print\\('torch', torch.__version__, 'cuda', torch.cuda.is_available\\(\\)\\); import sys; print\\(sys.version\\)\")",
+      "Bash(ssh -o BatchMode=yes -o ConnectTimeout=10 srf2@10.34.0.116 '/opt/miniconda3/envs/quantum_ai/bin/python -c \"import torch, sklearn, yaml, matplotlib, PIL, pytest, numpy; print\\(\\\\\"torch\\\\\", torch.__version__, \\\\\"cuda\\\\\", torch.cuda.is_available\\(\\)\\)\"')",
+      "Read(//home/xdg11/.ssh/**)",
+      "Bash(ssh -o BatchMode=yes -o ConnectTimeout=10 srf2@10.34.0.116 'echo SSH_OK && ls /opt/miniconda3/envs/quantum_ai/bin/python')",
+      "Bash(ssh srf2@10.34.0.116 '/opt/miniconda3/envs/quantum_ai/bin/python -c \"import torch, numpy, sklearn, yaml, matplotlib, PIL; print\\(\\\\\"torch\\\\\", torch.__version__, \\\\\"cuda\\\\\", torch.cuda.is_available\\(\\), torch.cuda.get_device_name\\(0\\) if torch.cuda.is_available\\(\\) else \\\\\"\\\\\"\\)\"; ls /mnt/sdaData/srf2/SIGMA_Plus_IEEE | head; /opt/miniconda3/envs/quantum_ai/bin/python -c \"import pytest, mamba_ssm\" 2>&1 | tail -1')",
+      "Bash(ssh srf2@10.34.0.116 'ls /opt/miniconda3/envs/; /opt/miniconda3/envs/quantum_ai/bin/python --version; /opt/miniconda3/envs/quantum_ai/bin/pip list 2>/dev/null | head -30; which nvidia-smi && nvidia-smi --query-gpu=name,memory.total --format=csv,noheader')",
+      "Bash(ssh srf2@10.34.0.116 'cd /mnt/sdaData/srf2/SIGMA_Plus_IEEE && /opt/miniconda3/envs/quantum_ai/bin/pip install -q -r requirements.txt pytest thop 2>&1 | tail -5; /opt/miniconda3/envs/quantum_ai/bin/python -c \"import torch; print\\(\\\\\"torch\\\\\", torch.__version__, \\\\\"cuda\\\\\", torch.cuda.is_available\\(\\)\\)\"')",
+      "Bash(ssh srf2@10.34.0.116 'cd /mnt/sdaData/srf2/SIGMA_Plus_IEEE && /opt/miniconda3/envs/quantum_ai/bin/pip install --timeout 120 --retries 20 -r requirements.txt pytest thop 2>&1 | grep -v \"^Requirement already\\\\|already satisfied\" | tail -8; echo \"---verify---\"; /opt/miniconda3/envs/quantum_ai/bin/python -c \"import torch; print\\(\\\\\"torch\\\\\", torch.__version__, \\\\\"cuda\\\\\", torch.cuda.is_available\\(\\)\\)\"')",
+      "Bash(ssh srf2@10.34.0.116 'du -sh /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages 2>/dev/null')",
+      "Bash(rsync -a --exclude paper --exclude .git /run/user/1000/gvfs/sftp:host=10.34.0.116,user=masha/mnt/sdaData/srf2/SIGMA_Plus_IEEE/ /tmp/claude-1000/-run-user-1000-gvfs-sftp-host-10-34-0-116-user-masha-mnt-sdaData-srf2-SIGMA-Plus-IEEE/555b57ba-e9d5-46bb-8773-a617e8f7c988/scratchpad/repo/)",
+      "Bash(/tmp/claude-1000/-run-user-1000-gvfs-sftp-host-10-34-0-116-user-masha-mnt-sdaData-srf2-SIGMA-Plus-IEEE/555b57ba-e9d5-46bb-8773-a617e8f7c988/scratchpad/venv/bin/python -m pytest tests/ -q)",
+      "Bash(/tmp/claude-1000/-run-user-1000-gvfs-sftp-host-10-34-0-116-user-masha-mnt-sdaData-srf2-SIGMA-Plus-IEEE/555b57ba-e9d5-46bb-8773-a617e8f7c988/scratchpad/venv/bin/python scripts/smoke_test.py)",
+      "Bash(ssh srf2@10.34.0.116 'du -sh /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages 2>/dev/null; ls /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages | grep -c \"\" ')",
+      "Bash(ssh srf2@10.34.0.116 'du -sh /opt/miniconda3/envs/quantum_ai/lib/python3.12/site-packages ~/.cache/pip 2>/dev/null')"
+    ]
+  }
+}

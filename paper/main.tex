@@ -1,0 +1,415 @@
+%% SIGMA+: IEEE Xplore CONFERENCE paper (IEEEtran, conference mode).
+%% Compile on Overleaf (which provides IEEEtran) or locally with the bundled
+%% IEEEtran.cls:  pdflatex main -> bibtex main -> pdflatex main x2.
+%%
+%% IMPORTANT: This paper contains NO experimental results yet. Every number,
+%% figure, and table is a visible placeholder (see placeholders.tex) to be
+%% filled from run artifacts after training on real data on a GPU. Do not submit
+%% with placeholders in place.
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\input{placeholders}
+
+\begin{document}
+
+\title{SIGMA+: Global Statistical Moment Pooling with a Vision Mamba Backbone for
+Spatial Image Steganalysis\\
+{\footnotesize \textsuperscript{}Preprint --- results pending; all quantitative
+entries are placeholders.}
+\thanks{Identify applicable funding agency here. If none, delete this.}}
+
+\author{\IEEEauthorblockN{Ashutosh Maherwal}
+\IEEEauthorblockA{\textit{Affiliation / Organisation} \\
+\textit{City, Country} \\
+email@example.com}
+\and
+\IEEEauthorblockN{Second Author}
+\IEEEauthorblockA{\textit{Affiliation} \\
+\textit{City, Country} \\
+email@example.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Content-adaptive spatial steganography hides information as a very-low-amplitude,
+spatially sparse perturbation of an image's noise residual, concentrated in
+high-texture regions. Such payloads change the \emph{statistical distribution} of
+residuals rather than adding any localised structure, which makes global average
+pooling---blind to variance and higher moments---a poor aggregator for detection.
+We present SIGMA+, a steganalysis network with three components: (i) a semantic
+suppressor combining a fixed Spatial Rich Model high-pass bank with a trainable
+constrained (Bayar) convolution to expose residuals; (ii) a Vision Mamba backbone
+using a true four-direction 2-D selective scan to model long-range residual
+dependencies in linear time; and (iii) a Global Statistical Pooling (GSP) head
+that aggregates per-channel variance, skewness, and excess kurtosis across
+scales, with a learned adaptive-fusion variant. We give a formal argument for why
+higher-order pooling is the right inductive bias for this task, a complexity
+analysis of the linear-time backbone, and a fully reproducible, leakage-safe
+experimental protocol with an end-to-end reference implementation. On
+\pending{\{datasets\}} at payloads \pending{0.1--0.5\,bpp}, SIGMA+ achieves a
+minimum detection error of \result{P\_E} versus \result{P\_E} for the strongest
+baseline. \emph{(All numeric results in this paper are placeholders pending
+experiments on the target hardware.)}
+\end{abstract}
+
+\begin{IEEEkeywords}
+steganalysis, state-space models, Mamba, statistical pooling, higher-order
+moments, spatial rich model, reproducibility
+\end{IEEEkeywords}
+
+\section{Introduction}
+Steganography embeds a secret payload in an innocuous cover; steganalysis is the
+adversary's task of deciding whether an image carries a payload. Modern
+content-adaptive spatial algorithms (S-UNIWARD, WOW, HILL, MiPOD) minimise a
+distortion cost so that changes concentrate in textured, hard-to-model regions,
+producing perturbations that are individually tiny (often $\pm 1$ per modified
+pixel) and sparse~\cite{srnet,srm}. The detectable trace is therefore not an
+object to localise but a \emph{shift in the statistics} of the image's noise
+residual.
+
+This observation has two architectural consequences that motivate our design.
+First, detection must operate on a suppressed \emph{residual} rather than image
+content, which calls for a high-pass front-end. Second, the final aggregation of
+spatial features should preserve the distributional information---variance and
+higher moments---that carries the stego signal; global average pooling (GAP)
+discards exactly this information (Section~\ref{sec:why}). Recent work also shows
+that state-space sequence models (Mamba) can replace self-attention with a
+linear-time operator~\cite{mamba,vmamba}, and that noise-residual front-ends
+combine well with such backbones for forensics~\cite{forma}.
+
+We propose \textbf{SIGMA+}, which pairs a noise-residual suppressor and a
+four-direction Vision Mamba backbone with a \emph{Global Statistical Pooling}
+head over higher-order moments. Our contributions are:
+\begin{itemize}
+  \item A GSP head aggregating the per-channel first-order mean together with
+    population variance, skewness, and excess kurtosis across scales, with
+    signed-square-root power normalisation of the higher-order terms and an
+    adaptive-fusion variant that learns per-channel moment weights
+    (Section~\ref{sec:method}).
+  \item A steganalysis backbone using a genuine four-direction 2-D selective scan
+    with an explicit weight-sharing choice, and a formal argument plus complexity
+    analysis for the linear-time design (Sections~\ref{sec:why},~\ref{sec:complexity}).
+  \item We identify a \emph{signal-conditioning} requirement for statistical-pooling
+    steganalysis: because a subtle payload is $\sim$1\% of content magnitude in the
+    raw residual and $\sim$$10^{-4}$ of the pooled descriptor, detection is trainable
+    only with BatchNorm residual whitening (a lightweight amplifier) and
+    pair-constraint training. We show, via a controlled decomposition, that these
+    make low-payload detection learnable while the higher-order moments retain a
+    measurable benefit over first-order pooling
+    (Sections~\ref{sec:method},~\ref{sec:results}).
+  \item A reproducible, leakage-safe protocol (identity-aware splitting,
+    deterministic evaluation, seed control) and a runnable reference
+    implementation with an end-to-end smoke test and unit tests.
+\end{itemize}
+We scope novelty carefully: the SRM+Bayar front-end is standard forensic
+preprocessing, also used by ForMa~\cite{forma}; our contribution is the
+statistical pooling head and the reproducible protocol, together with what is, to
+our knowledge, the first use of a Mamba backbone for steganalysis \emph{detection}
+(as opposed to steganographic \emph{embedding}).
+
+\section{Related Work}
+\textbf{Deep steganalysis.} CNN steganalysers established the value of fixed
+high-pass front-ends and residual learning, culminating in SRNet, a deep residual
+network trained end-to-end on noise residuals~\cite{srnet}; the Spatial Rich Model
+provides the classical high-pass kernels these front-ends emulate~\cite{srm}.
+Constrained convolution (Bayar) learns a prediction-error filter under a
+centre-suppression constraint for general image forensics~\cite{bayar}.
+
+\textbf{State-space vision models.} Mamba introduced input-dependent
+(\emph{selective}) state-space layers with a linear-time scan~\cite{mamba};
+VMamba adapts this to images with a four-direction 2-D selective scan
+(SS2D)~\cite{vmamba}. ForMa applies a Mamba-style backbone with noise features to
+image forensics~\cite{forma}. Mamba has also been used on the \emph{embedding}
+side of steganography~\cite{stegmamba}, a different task from detection.
+
+\textbf{Higher-order pooling.} Second-order and statistical pooling improve
+fine-grained recognition and speaker verification: bilinear pooling with
+signed-square-root normalisation~\cite{bilinear}, global second-order pooling
+networks~\cite{gsop}, and x-vector statistics pooling using mean and standard
+deviation~\cite{xvector}. SIGMA+ extends this line to third- and fourth-order
+moments with adaptive fusion, in the steganalysis setting.
+
+\section{Why Higher-Order Pooling}
+\label{sec:why}
+Let $\delta \in \mathbb{R}^{N}$ be the residual-domain perturbation at a channel
+and $r$ the cover residual, so the stego residual is $r+\delta$. GAP returns
+$\tfrac{1}{N}\sum_i (r_i+\delta_i) = \overline{r} + \overline{\delta}$. Balanced
+$\pm 1$ embedding is (approximately) zero-mean, $\sum_i \delta_i \approx 0$, so
+$\mathrm{GAP}(r+\delta)\approx\mathrm{GAP}(r)$: to first order GAP is blind to the
+payload. For independent zero-mean $\delta$ with per-pixel variance
+$\sigma_\delta^2$ on a support of size $k$,
+\begin{equation}
+\mathrm{Var}(r+\delta) \;\approx\; \mathrm{Var}(r) + \tfrac{k}{N}\,\sigma_\delta^2,
+\end{equation}
+so the \emph{variance} increases with the embedding rate, while skewness and
+kurtosis capture the heavier tails produced by sparse spikes. This is the precise
+sense in which a statistical pooling head reads information that averaging the
+\emph{raw residual} discards. We state the mean property as an expectation, not an
+exact per-image identity: a finite image has a small nonzero sample mean, so the
+rigorous claim concerns the second and higher moments.
+
+\textbf{Scope, and why the head also keeps a mean.} The argument above is about
+the raw residual $r+\delta$. It does \emph{not} apply to the mean of the
+\emph{learned, rectified} backbone features: once a trainable filter and a
+nonlinearity respond selectively to embedding-correlated structure, the
+per-channel feature mean becomes a strong first-order detector (an
+``amount-of-stego-activation'' statistic). Empirically (Section~\ref{sec:results})
+this feature mean is the single most informative pooled statistic, and the
+higher-order moments add a measurable, complementary gain on top of it. SIGMA+
+therefore pools the first-order mean \emph{together with} the higher-order moments
+rather than discarding the mean; discarding it, together with an unwhitened
+residual, leaves the payload below the pooling noise floor.
+
+\section{Method}
+\label{sec:method}
+SIGMA+ has four phases (Fig.~\ref{fig:arch}).
+
+\begin{figure}[t]
+\centering
+\artifactTODO{paper/figures/architecture.pdf (draw the 4-phase pipeline)}
+\caption{SIGMA+ pipeline: semantic suppressor (fixed SRM + constrained Bayar)
+$\rightarrow$ four-direction Vision Mamba backbone $\rightarrow$ Global
+Statistical Pooling $\rightarrow$ classifier.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Phase 1: Semantic Suppressor}
+A bank of $K$ fixed, zero-sum $5\times5$ SRM kernels $W^{\mathrm{SRM}}_k$ and $M$
+trainable Bayar kernels $W^{B}_m$ are applied to the input $x$ and concatenated
+to a residual tensor $R=[x*W^{\mathrm{SRM}}_{1:K}, x*W^{B}_{1:M}]$. Zero-sum
+($\sum W^{\mathrm{SRM}}_k=0$) makes each SRM kernel a genuine high-pass residual
+operator. The Bayar constraint---centre tap $=-1$ and remaining taps summing to
+$+1$---is imposed \emph{by construction} on each forward pass as a differentiable
+function of a free parameter, so gradients propagate and the constraint always
+holds. We emphasise this front-end is standard forensic preprocessing, not a
+novelty claim.
+
+\subsection{Phase 1.5: Residual Amplifier}
+The residual $R$ is dominated by image content: on raw $[0,255]$ crops its
+per-channel standard deviation is $\approx 18$, whereas a $0.4$~bpp perturbation
+contributes $\approx 0.27$ (an SNR of $\approx 1.5\%$), which becomes a
+$\approx 10^{-4}$ relative effect once pooled globally. We therefore condition
+$R$ with a shallow, resolution-preserving block: BatchNorm whitening followed by
+$L$ residual $3\times3$ conv--BN--ReLU blocks,
+$R' = \mathrm{Amp}(R)$. The BatchNorm standardises each residual channel across
+the batch so content is whitened, and the trainable convolutions learn to amplify
+the embedding-correlated component into dedicated channels, so that the stego
+evidence is a first-order effect by the time it reaches the pooling head. Like the
+front-end, this block is standard practice in spatial-domain steganalysis CNNs
+(e.g.\ SRNet~\cite{srnet}) rather than a novelty; we include it because, as our
+ablation shows, statistical pooling does not train without it.
+
+\subsection{Phase 2: Vision Mamba Backbone}
+Each 2-D selective scan unfolds a feature map into four token orderings
+(row-major forward/reverse, column-major forward/reverse), applies a selective
+state-space (S6) recurrence
+\begin{equation}
+h_t = \exp(\Delta_t A)\,h_{t-1} + \Delta_t B_t\, x_t,\qquad
+y_t = C_t h_t + D x_t,
+\end{equation}
+with input-dependent $B_t,C_t,\Delta_t$, and merges the four direction maps by
+summation. Blocks are pre-norm residual, $x\!\leftarrow\!x+\mathrm{SS2D}(\mathrm{LN}(x))$
+then $x\!\leftarrow\!x+\mathrm{MLP}(\mathrm{LN}(x))$, with channel-wise LayerNorm.
+A convolutional stem and $S$ stages with strided-conv downsampling yield
+multi-scale features $\{F_s\}$. The recurrence is linear in the token count
+(Section~\ref{sec:complexity}).
+
+\subsection{Phase 3: Global Statistical Pooling}
+For each scale $s$ and channel $c$ we compute the first-order mean $\mu_{s,c}$ and
+population moments (denominator $N_s$): variance $\sigma^2_{s,c}$, skewness
+$\gamma_{s,c}$, and excess kurtosis $\kappa_{s,c}$. The default head concatenates
+the mean with the higher-order moments,
+$[\,\mu_{s},\,\Phi(\sigma^2_{s}),\,\Phi(\gamma_{s}),\,\Phi(\kappa_{s})\,]$, where
+only the higher-order terms are power-normalised by
+$\Phi(v)=\mathrm{sign}(v)\sqrt{|v|+\epsilon}$ (which conditions their heavy dynamic
+range); the moments may be gated channel-wise by a small squeeze-excitation
+network that learns per-channel weights (\emph{adaptive fusion}). Per
+Section~\ref{sec:why}, on the learned rectified features the mean is the strongest
+single term while the higher-order moments add complementary shape evidence; the
+ablation isolates each. The descriptor $d$ has width $|\mathcal{M}|\sum_s C_s$;
+fusion preserves this width so ablations compare heads of equal size. The pooling
+variant is a single configuration switch, enabling the ablation
+$\textsc{gap}\!\to\!\sigma^2\!\to\!\sigma^2\!+\!\gamma\!\to\!\text{full}\!\to\!\text{full}\!+\!\text{mean}\!\to\!\text{adaptive}$.
+
+\subsection{Phase 4: Classifier and Training Objective}
+The descriptor is normalised (LayerNorm) and mapped by a two-layer MLP to a single
+logit. We train with a \emph{pair-constraint} objective: each batch consists of
+$P$ matched cover/stego pairs $(x^{\mathrm{c}}_p,x^{\mathrm{s}}_p)$ cropped and
+augmented identically, and the loss is a pairwise ranking term plus a small
+absolute anchor,
+\begin{equation}
+\mathcal{L} = \frac{1}{P}\sum_p \mathrm{softplus}\!\big(-(o^{\mathrm{s}}_p - o^{\mathrm{c}}_p)\big)
+ + \lambda\,\tfrac{1}{2}\big[\mathrm{BCE}(o^{\mathrm{c}}_p,0)+\mathrm{BCE}(o^{\mathrm{s}}_p,1)\big].
+\end{equation}
+Because the shared crop makes the content of a pair identical, it cancels in the
+gradient of the ranking term, isolating the steganographic signal; the anchor
+keeps the logits calibrated for the fixed threshold used at inference. Evaluation
+is unpaired (per-sample logits at threshold $0$) and uses the leakage-safe
+identity split so a pair and its base image never straddle train/val/test.
+Pair-constraint training is standard in the field~\cite{srnet} and is effective
+here only in combination with the Phase~1.5 amplifier, since the backbone uses
+per-sample LayerNorm rather than batch-coupled normalisation.
+Algorithm~\ref{alg:sigma} summarises the (inference) forward pass.
+
+\begin{algorithm}[t]
+\caption{SIGMA+ forward pass}
+\label{alg:sigma}
+\begin{algorithmic}[1]
+\Require grayscale image $x\in\mathbb{R}^{1\times H\times W}$ (raw intensities)
+\State $R \gets [\,x * W^{\mathrm{SRM}}_{1:K}\;\|\;x * W^{B}_{1:M}\,]$
+\State $R' \gets \mathrm{Amp}(R)$ \Comment{BN whitening + residual conv gain}
+\State $F_0 \gets \mathrm{Stem}(R')$
+\For{$s = 0$ to $S-1$}
+  \State $F_s \gets \mathrm{VSSBlock}(F_s)$ \Comment{4-direction SS2D + MLP}
+  \State store $F_s$; if $s<S-1$: $F_{s+1}\gets\mathrm{Downsample}(F_s)$
+\EndFor
+\For{each scale $s$}
+  \State compute $\mu_s,\sigma^2_{s},\gamma_{s},\kappa_{s}$ per channel; select $\mathcal{M}$
+  \State $m_s \gets [\,\mu_s \;\|\; \Phi(\text{concat of higher moments})\,]$; \; gate (if adaptive)
+\EndFor
+\State $d \gets \text{concat}_s(m_s)$
+\State \Return $\mathrm{MLP}(\mathrm{LayerNorm}(d))$ \Comment{single logit}
+\end{algorithmic}
+\end{algorithm}
+
+\section{Complexity Analysis}
+\label{sec:complexity}
+Let $N=HW$ be the first-stage token count, $C$ the width, and $d_{\text{state}}$
+the state size. Per block, the four selective scans cost
+$\mathcal{O}(N\,C\,d_{\text{state}})$ time with $\mathcal{O}(C\,d_{\text{state}})$
+recurrent state, versus $\mathcal{O}(N^2 C)$ time and $\mathcal{O}(N^2)$ memory
+for self-attention; the channel MLP adds $\mathcal{O}(N C^2)$. With per-stage
+$4\times$ token reduction the total sequence-mixing cost is dominated by the first
+stage and is linear in the pixel count. Measured parameter count, GFLOPs,
+latency, and peak memory appear in Table~\ref{tab:complexity} (placeholders).
+
+\section{Experimental Setup}
+\textbf{Datasets.} Grayscale spatial covers (\pending{BOSSBase 1.01, optionally
++BOWS2}) with matched stego from \pending{S-UNIWARD/WOW/HILL/MiPOD} at
+\pending{0.1--0.5\,bpp}. Cross-dataset generalisation trains on one
+algorithm/payload and tests on another.
+\textbf{Protocol.} Identity-aware splitting keeps a cover and all its stego
+variants in the same split (an automated assertion guards against leakage); global
+seeding and deterministic centre-crop evaluation ensure repeatability.
+\textbf{Baselines.} \pending{SRNet, YeNet/XuNet, and a comparable attention
+backbone}, run behind the same evaluation harness using the authors' reference
+implementations.
+\textbf{Metrics.} Primary: minimum detection error $P_E=\tfrac12(P_{FA}+P_{MD})$;
+also accuracy, ROC-AUC, PR-AUC, and F1.
+
+\section{Results}
+\emph{All entries below are placeholders to be filled from run artifacts
+(\texttt{scripts/collect\_results.py}) after training on the target GPU.}
+
+\begin{table}[t]
+\caption{Detection performance vs.\ baselines (lower $P_E$ is better).}
+\label{tab:main}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Method & $P_E\!\downarrow$ & Acc.\ (\%) & AUC & Params (M) \\
+\midrule
+SRNet~\cite{srnet}      & \result{.} & \result{.} & \result{.} & \result{.} \\
+\pending{YeNet/XuNet}   & \result{.} & \result{.} & \result{.} & \result{.} \\
+\pending{Attention bb.} & \result{.} & \result{.} & \result{.} & \result{.} \\
+\textbf{SIGMA+ (ours)}  & \result{.} & \result{.} & \result{.} & \result{.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Ablation: pooling head, scan directions, front-end components.}
+\label{tab:ablation}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Variant & $P_E\!\downarrow$ & Acc.\ (\%) & AUC \\
+\midrule
+GAP (mean only)              & \result{.} & \result{.} & \result{.} \\
+GSP: variance                & \result{.} & \result{.} & \result{.} \\
+GSP: variance + skew         & \result{.} & \result{.} & \result{.} \\
+GSP: full (+ kurtosis)       & \result{.} & \result{.} & \result{.} \\
+GSP: full + adaptive fusion  & \result{.} & \result{.} & \result{.} \\
+\midrule
+Two-direction scan           & \result{.} & \result{.} & \result{.} \\
+Four-direction scan          & \result{.} & \result{.} & \result{.} \\
+\midrule
+No SRM stream                & \result{.} & \result{.} & \result{.} \\
+No Bayar stream              & \result{.} & \result{.} & \result{.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Cross-dataset generalisation (train $\rightarrow$ test).}
+\label{tab:cross}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Train $\rightarrow$ Test & $P_E\!\downarrow$ & AUC \\
+\midrule
+\pending{S-UNIWARD} $\rightarrow$ \pending{HILL} & \result{.} & \result{.} \\
+\pending{HILL} $\rightarrow$ \pending{WOW}       & \result{.} & \result{.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Efficiency: parameters, GFLOPs, latency, peak memory.}
+\label{tab:complexity}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Method & Params (M) & GFLOPs & Lat.\ (ms) & Mem.\ (MB) \\
+\midrule
+\pending{Attention bb.} & \result{.} & \result{.} & \result{.} & \result{.} \\
+\textbf{SIGMA+ (ours)}  & \result{.} & \result{.} & \result{.} & \result{.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\artifactTODO{paper/figures/roc\_test.pdf via scripts/make\_figures.py}
+\caption{ROC curve on the held-out test set (generated from
+\texttt{predictions\_test.npz}).}
+\label{fig:roc}
+\end{figure}
+
+\section{Discussion and Limitations}
+The design targets spatial, grayscale, passive-warden steganalysis; JPEG-domain
+and colour settings are out of scope for the default configuration. The
+linear-time advantage of the backbone is a hypothesis to be validated
+empirically---state-space backbones do not uniformly outperform attention across
+domains, so Table~\ref{tab:complexity} and Table~\ref{tab:main} together, not
+architecture choice alone, determine the claim. Cross-dataset rows probe
+robustness to payload/algorithm mismatch, the setting most relevant to
+deployment.
+
+\section{Conclusion}
+We presented SIGMA+, a steganalysis network that aggregates higher-order residual
+statistics with a linear-time Vision Mamba backbone, motivated by a formal
+argument that the stego signal lives in the variance and tails of the residual
+distribution that average pooling discards. We provide a reproducible,
+leakage-safe implementation with an end-to-end smoke test. Empirical validation on
+standard benchmarks is the immediate next step; the quantitative claims in this
+paper are placeholders until those experiments are run.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,27 @@
+# Smoke-test config: tiny model + synthetic data + CPU fallback.
+# This exists to verify the pipeline runs end-to-end in ~1 minute on CPU. Any
+# number it produces is a plumbing check on synthetic data, NOT a scientific
+# result. The pure-PyTorch SSM fallback uses a slow Python-level scan, so the
+# crop is kept small to keep the sequence length (and thus runtime) low.
+base: default.yaml
+seed: 0
+model:
+  dim: 16
+  num_stages: 2
+  num_srm: 8
+  d_state: 6
+  pooling: gsp_full
+  force_fallback: true      # never require CUDA/mamba_ssm for the smoke test
+data:
+  crop_size: 24
+  split_ratios: [0.75, 0.125, 0.125]
+train:
+  epochs: 2
+  batch_size: 8
+  accum_steps: 1
+  num_workers: 0
+  amp: false
+  grad_clip: 1.0
+eval:
+  input_shape: [1, 1, 24, 24]
+  profile: true

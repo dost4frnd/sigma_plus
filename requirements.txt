@@ -1,0 +1,19 @@
+# Core runtime dependencies (CPU-capable; works for smoke test and CI).
+# Pin minor versions for reproducibility; adjust the torch build to match your
+# CUDA version on the GPU machine.
+torch>=2.1
+numpy>=1.24
+scikit-learn>=1.3
+Pillow>=10.0
+PyYAML>=6.0
+matplotlib>=3.7
+tqdm>=4.65
+
+# Optional (recommended):
+#   thop            # FLOP/param profiling (GFLOPs in the efficiency table)
+#   pytest          # to run the test suite
+#
+# GPU fast path (install on your CUDA machine only; NOT required for the
+# fallback scan / smoke test):
+#   mamba-ssm
+#   causal-conv1d

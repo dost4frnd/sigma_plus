@@ -1,0 +1,4 @@
+# Ablation: baseline Global Average Pooling (first-order mean only).
+base: default.yaml
+model:
+  pooling: gap

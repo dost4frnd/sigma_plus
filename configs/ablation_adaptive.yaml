@@ -1,0 +1,4 @@
+# Ablation: full GSP with learned adaptive fusion across moments.
+base: default.yaml
+model:
+  pooling: gsp_adaptive

@@ -1,0 +1,5 @@
+# Ablation: unpaired training (standard per-sample BCE instead of the
+# pair-constraint loss). Isolates the contribution of pair-constraint training.
+base: default.yaml
+train:
+  pair: false

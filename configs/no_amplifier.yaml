@@ -1,0 +1,6 @@
+# Ablation: disable the Phase 1.5 residual amplifier (suppressor -> backbone
+# directly). Isolates the contribution of BatchNorm whitening + learnable gain.
+base: default.yaml
+model:
+  amplifier:
+    enabled: false

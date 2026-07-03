@@ -1,0 +1,12 @@
+[16:59:33] INFO sigma.train.main: device=cuda  mamba_ssm=True
+[16:59:33] INFO sigma.train.main: dataset=18000  splits: train=14400 val=1800 test=1800
+[16:59:33] INFO sigma.train.main: model params: 0.466M  classifier_in=768
+[17:01:55] INFO sigma.train: epoch 1/28  loss=0.6982  val_acc=50.06%  val_P_E=0.4972  val_AUC=0.5003
+[17:04:17] INFO sigma.train: epoch 2/28  loss=0.6966  val_acc=50.00%  val_P_E=0.4967  val_AUC=0.5003
+[17:06:39] INFO sigma.train: epoch 3/28  loss=0.6953  val_acc=50.00%  val_P_E=0.4978  val_AUC=0.4997
+[17:09:01] INFO sigma.train: epoch 4/28  loss=0.6947  val_acc=50.00%  val_P_E=0.4978  val_AUC=0.4999
+[17:11:23] INFO sigma.train: epoch 5/28  loss=0.6937  val_acc=50.11%  val_P_E=0.4967  val_AUC=0.5004
+[17:13:45] INFO sigma.train: epoch 6/28  loss=0.6942  val_acc=50.06%  val_P_E=0.4972  val_AUC=0.5007
+[17:16:07] INFO sigma.train: epoch 7/28  loss=0.6936  val_acc=49.94%  val_P_E=0.4972  val_AUC=0.5004
+[17:18:29] INFO sigma.train: epoch 8/28  loss=0.6937  val_acc=50.06%  val_P_E=0.4978  val_AUC=0.5002
+[17:20:52] INFO sigma.train: epoch 9/28  loss=0.6934  val_acc=50.00%  val_P_E=0.4967  val_AUC=0.5006

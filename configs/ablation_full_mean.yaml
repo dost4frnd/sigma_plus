@@ -1,0 +1,6 @@
+# Ablation: mean-augmented full GSP (mean + variance + skewness + kurtosis) —
+# the deployed default head. Compare against ablation_full.yaml (mean-free) to
+# isolate the first-order mean's contribution.
+base: default.yaml
+model:
+  pooling: gsp_full_mean

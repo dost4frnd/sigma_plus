@@ -1,0 +1,57 @@
+# Default SIGMA+ configuration (full-strength model).
+# Ablation configs inherit this via `base: default.yaml` and override a few keys.
+
+seed: 42
+deterministic: true
+
+model:
+  in_channels: 1
+  num_srm: 30            # fixed SRM high-pass filters (bank auto-resizes)
+  num_bayar: 4           # constrained Bayar filters
+  use_srm: true
+  use_bayar: true
+  amplifier:             # Phase 1.5: BN-whitened residual amplifier (preprocessing/amplifier.py)
+    enabled: true        # false recovers the original suppressor->backbone path (ablation)
+    channels: 32         # amplified residual width fed to the backbone stem
+    depth: 4             # residual conv blocks
+  dim: 64                # base embedding width after stem
+  num_stages: 4          # multi-scale stages
+  d_state: 16            # SSM state dimension
+  d_conv: 4              # SSM local conv width
+  expand: 2              # SSM inner expansion factor
+  directions: 4          # true four-direction SS2D
+  share_weights: true    # share SSM across scan directions (VMamba-style)
+  widen: false           # keep width constant across stages (set true for a pyramid)
+  pooling: gsp_full_mean # gap|gsp_var|gsp_var_skew|gsp_full|gsp_full_mean|gsp_adaptive|gsp_adaptive_mean
+  classifier_hidden: 256
+  classifier_drop: 0.4
+  moment_eps: 1.0e-5
+  force_fallback: false  # true forces the pure-PyTorch SSM (CPU/testing)
+
+data:
+  cover_dir: null        # <-- set to your prepared cover directory
+  stego_dir: null        # <-- set to your prepared stego directory
+  crop_size: 256
+  to_unit_range: false   # keep raw [0,255] intensities for SRM residuals
+  split_ratios: [0.8, 0.1, 0.1]
+
+train:
+  epochs: 50
+  batch_size: 16         # in pair mode this is #pairs/batch (=> 2x images/batch)
+  accum_steps: 2
+  lr: 1.0e-4
+  weight_decay: 0.05
+  warmup_frac: 0.05
+  num_workers: 4
+  amp: true              # mixed precision (auto-disabled on CPU)
+  grad_clip: 1.0
+  early_stop_patience: 0 # 0 = disabled
+  pair: true             # pair-constraint training (matched cover+stego, shared crop)
+  pair_anchor: 0.3       # weight of the absolute-BCE anchor in the pair loss
+
+loss:
+  name: bce              # bce | smooth_bce
+
+eval:
+  input_shape: [1, 1, 256, 256]
+  profile: true

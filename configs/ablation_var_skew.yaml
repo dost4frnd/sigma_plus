@@ -1,0 +1,4 @@
+# Ablation: GSP with variance + skewness.
+base: default.yaml
+model:
+  pooling: gsp_var_skew

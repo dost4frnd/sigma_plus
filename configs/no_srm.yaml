@@ -1,0 +1,4 @@
+# Ablation: disable the SRM stream (Bayar only).
+base: default.yaml
+model:
+  use_srm: false

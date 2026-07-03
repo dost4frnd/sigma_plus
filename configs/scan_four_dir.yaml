@@ -1,0 +1,4 @@
+# Ablation: explicit four-direction SS2D (same as default; provided for symmetry).
+base: default.yaml
+model:
+  directions: 4

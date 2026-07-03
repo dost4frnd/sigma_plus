@@ -1,0 +1,4 @@
+# Ablation: full GSP (variance + skewness + kurtosis) — the default head.
+base: default.yaml
+model:
+  pooling: gsp_full

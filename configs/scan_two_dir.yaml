@@ -1,0 +1,5 @@
+# Ablation: two-direction scan (horizontal forward+backward only), like the
+# original prototype. Compare against the default four-direction SS2D.
+base: default.yaml
+model:
+  directions: 2

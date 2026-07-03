@@ -1,0 +1,4 @@
+# Ablation: GSP with variance only.
+base: default.yaml
+model:
+  pooling: gsp_var
